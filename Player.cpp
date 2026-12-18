@@ -5,16 +5,28 @@
 Player::Player(float x,float y) : position{x,y}
 {
 }
-void Player::Update(float deltaTime)
+void Player::Update(float deltaTime,int playerct )
 {
     Vector2 direction{0.0f, 0.0f};
-    if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) direction.x += 1.0f;
-    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))  direction.x -= 1.0f;
-    if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))  direction.y += 1.0f;
-    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))    direction.y -= 1.0f;
+    if( playerct == 1 )
+    {
+        if (IsKeyDown(KEY_D) )  direction.x += 1.0f;
+        if (IsKeyDown(KEY_A) )  direction.x -= 1.0f;
+        if (IsKeyDown(KEY_S) )  direction.y += 1.0f;
+        if (IsKeyDown(KEY_W) )  direction.y -= 1.0f;
+    }
+    else if( playerct == 2 )
+    {
+        if (IsKeyDown(KEY_RIGHT) )  direction.x += 1.0f;
+        if (IsKeyDown(KEY_LEFT) )  direction.x -= 1.0f;
+        if (IsKeyDown(KEY_DOWN) )  direction.y += 1.0f;
+        if (IsKeyDown(KEY_UP) )  direction.y -= 1.0f;
+    }
     
+    prevposition = position;
     position.x += direction.x * speed * deltaTime;
     position.y += direction.y * speed * deltaTime;
+    CheckScreenEdges();
 }
 void Player::SetSpeed(float newSpeed)
 {
@@ -33,4 +45,25 @@ void Player::loadSprite(const char* path)
 void Player::unloadSprite()
 {
     UnloadTexture(texture);
+}
+
+void Player::CheckScreenEdges()
+{
+    if (position.x < 0) position.x = 0;
+    if (position.y < 0) position.y = 0;
+    if (position.x + size > GetScreenWidth()) position.x = GetScreenWidth() - size;
+    if (position.y + size > GetScreenHeight()) position.y = GetScreenHeight() - size;
+}
+
+Rectangle Player::GetBounds() const
+{
+    return Rectangle{position.x, position.y, size, size};
+}
+
+void Player::CheckCollision(Rectangle other)
+{
+    if (CheckCollisionRecs(GetBounds(), other))
+    {
+        position = prevposition;
+    }
 }
